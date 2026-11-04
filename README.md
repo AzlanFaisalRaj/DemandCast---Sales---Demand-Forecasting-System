@@ -2,11 +2,12 @@
 
 Forecasts the next 4-12 weeks of daily sales per store and item, with an 80% prediction interval and a suggested order quantity, so a manager can order the right amount of stock.
 
-**Live demo:** _add the Streamlit URL after deploying_ · **Demo video:** _add the Loom/YouTube link_
+**Live demo:** [Open the dashboard](https://demandcast---sales---demand-forecasting-system-cha7gywhbbtepcb.streamlit.app/)
 
-<!-- After deploying, take a screenshot of the dashboard, save it as assets/dashboard.png and uncomment:
+**Demo video:** [Watch on YouTube](https://youtu.be/5qoV4dNMrHM)
+
 ![Dashboard](assets/dashboard.png)
--->
+
 
 ## Problem
 
@@ -95,6 +96,36 @@ pytest -q                            # leakage and metric tests
 ```
 
 Deploy: Streamlit Community Cloud, main file `app/app.py`. The dashboard needs only `requirements.txt`; the raw CSV is not required.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/AzlanFaisalRaj/DemandCast---Sales---Demand-Forecasting-System.git
+cd DemandCast---Sales---Demand-Forecasting-System
+
+python -m venv venv
+venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+streamlit run app/app.py
+```
+
+The dashboard opens at `http://localhost:8501`. It reads the pre-computed files in `data/` and `results/`, so the raw CSV is not needed. To rebuild everything (backtests, forecasts, tests), see **How to run** above.
+
+## About the author
+
+I'm Azlan, an AI/ML engineer and Python developer based in Lahore, Pakistan. I build practical ML tools and automation, with a focus on small clinics and pharmacies, where stock planning and routine admin eat a lot of time.
+
+This project was built as a Week 4 task of my machine learning internship. It shows how I work: time-based validation, leakage tests, and results reported with their limits.
+
+## Work with me
+
+Need demand or stock forecasting for a shop or pharmacy, or a dashboard like this on your own data? I take freelance projects.
+
+- LinkedIn: www.linkedin.com/in/muhammad-azlan-805b24375
+- Portfolio: https://azlanfaisalraj.github.io/My-portfolio/
+- Email: azlanfaisal2007@gmail.com
+
+If this repo helped you, a ⭐ on GitHub is appreciated.
 
 ## Repository layout
 

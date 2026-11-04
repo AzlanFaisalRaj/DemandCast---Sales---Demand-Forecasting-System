@@ -1,0 +1,26 @@
+{
+  "stores": {
+    "store_1": "Lahore - Gulberg",
+    "store_2": "Lahore - DHA",
+    "store_3": "Karachi - Clifton",
+    "store_4": "Karachi - Saddar",
+    "store_5": "Islamabad - F-7",
+    "store_6": "Rawalpindi - Saddar",
+    "store_7": "Faisalabad - D Ground",
+    "store_8": "Multan - Cantt",
+    "store_9": "Peshawar - University Town",
+    "store_10": "Quetta - Jinnah Road"
+  },
+  "items": {
+    "item_1": "Basmati Rice 5 kg",
+    "item_2": "Cooking Oil 3 L",
+    "item_3": "Tea 900 g",
+    "item_4": "Sugar 5 kg",
+    "item_5": "Wheat Flour 10 kg",
+    "item_6": "Milk 1 L (12 pack)",
+    "item_7": "Laundry Detergent 2 kg",
+    "item_8": "Shampoo 400 ml",
+    "item_9": "Family Biscuit Pack",
+    "item_10": "Mineral Water 1.5 L (6 pack)"
+  }
+}

@@ -1,0 +1,9 @@
+-r requirements.txt
+statsmodels>=0.14
+prophet>=1.1.5
+lightgbm>=4.3
+scikit-learn>=1.4
+matplotlib>=3.8
+seaborn>=0.13
+jupyter
+pytest>=8.0

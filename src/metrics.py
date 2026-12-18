@@ -13,7 +13,12 @@ def mae(y, p):
 
 
 def mape(y, p):
-    """MAPE with denominator floored at 1, so zero-sales days do not blow up."""
+    """MAPE with denominator floored at 1, so zero-sales days do not blow up.
+
+    Plain MAPE divides by the actual value and is undefined on zero-sales days
+    and explodes on low-volume days. The floor keeps it finite. This is why
+    WAPE, not MAPE, is the primary metric of this project.
+    """
     y, p = _arr(y), _arr(p)
     return float(np.mean(np.abs(y - p) / np.maximum(np.abs(y), 1)) * 100)
 
@@ -49,5 +54,5 @@ def interval_metrics(y, lower, upper):
 
 
 def score(y, p):
-    """All point metrics at once."""
-    return {"mae": mae(y, p), "smape": smape(y, p), "wape": wape(y, p)}
+    """All four point metrics at once."""
+    return {"mae": mae(y, p), "mape": mape(y, p), "smape": smape(y, p), "wape": wape(y, p)}

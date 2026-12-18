@@ -7,7 +7,8 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from .metrics import interval_metrics, mae, smape, wape
+from .metrics import interval_metrics, mae, mape, smape, wape
+from .scenarios import apply_scenario, scenario_table
 
 warnings.filterwarnings("ignore", message=".*eval_set.*")  # API rename warning in newer LightGBM
 
@@ -32,12 +33,19 @@ def fit_model(X_tr, y_tr, X_va=None, y_va=None, objective="regression", alpha=No
     return model
 
 
-def backtest_lightgbm(feat, cols, folds, valid_days=56, cache_dir=None):
+MODEL_NAME = {"actual": "LightGBM", "no_promo": "LightGBM (promo = 0 in test)"}
+
+
+def backtest_lightgbm(feat, cols, folds, valid_days=56, cache_dir=None, scenarios=("actual", "no_promo")):
     """Walk-forward backtest on every series in `feat`.
 
     Per fold: train = dates before the validation window, validation = the
     `valid_days` before test_start (early stopping only), test = the fold's
-    test window. Returns (results per series/fold, predictions, best iterations).
+    test window. The models are fitted once per fold and used for every scenario:
+      actual   : the real promo flag and price of each test day (a promo plan known in advance)
+      no_promo : promo = 0 and the regular price on every test day (no promo plan available)
+    The regular price and promo ratio come from history up to the forecast origin only.
+    Returns (results per series/fold/scenario, predictions, best iterations).
     With cache_dir, finished folds are stored on disk and skipped on re-runs.
     """
     rows, preds, iters = [], [], {"point": [], "p10": [], "p90": []}
@@ -55,6 +63,7 @@ def backtest_lightgbm(feat, cols, folds, valid_days=56, cache_dir=None):
         tr = feat[feat["date"] < val_start]
         va = feat[(feat["date"] >= val_start) & (feat["date"] < test_start)]
         te = feat[(feat["date"] >= test_start) & (feat["date"] <= test_end)].copy()
+        table = scenario_table(feat[feat["date"] <= train_end], train_end)
 
         point = fit_model(tr[cols], tr["sales"], va[cols], va["sales"])
         lo = fit_model(tr[cols], tr["sales"], va[cols], va["sales"], "quantile", 0.1)
@@ -63,18 +72,26 @@ def backtest_lightgbm(feat, cols, folds, valid_days=56, cache_dir=None):
         iters["p10"].append(lo.best_iteration_)
         iters["p90"].append(hi.best_iteration_)
 
-        te["prediction"] = np.clip(point.predict(te[cols]), 0, None)
-        low, up = np.clip(lo.predict(te[cols]), 0, None), np.clip(hi.predict(te[cols]), 0, None)
-        te["lower"], te["upper"] = np.minimum(low, up), np.maximum(low, up)
-
-        for (store, item), g in te.groupby(["store_id", "item_id"], observed=True):
-            cov, width = interval_metrics(g["sales"], g["lower"], g["upper"])
-            rows.append({"model": "LightGBM", "store": store, "item": item, "fold": fold_no,
-                         "mae": mae(g["sales"], g["prediction"]),
-                         "smape": smape(g["sales"], g["prediction"]),
-                         "wape": wape(g["sales"], g["prediction"]),
-                         "coverage": cov, "width": width})
-        fold_preds = te[["date", "store_id", "item_id", "sales", "prediction", "lower", "upper"]].assign(fold=fold_no)
+        fold_preds = []
+        for scenario in scenarios:
+            ts = apply_scenario(te, table, scenario)
+            ts["prediction"] = np.clip(point.predict(ts[cols]), 0, None)
+            low, up = np.clip(lo.predict(ts[cols]), 0, None), np.clip(hi.predict(ts[cols]), 0, None)
+            ts["lower"], ts["upper"] = np.minimum(low, up), np.maximum(low, up)
+            ts["te_sales"] = te["sales"].to_numpy()  # sales are never changed by a scenario
+            for (store, item), g in ts.groupby(["store_id", "item_id"], observed=True):
+                cov, width = interval_metrics(g["te_sales"], g["lower"], g["upper"])
+                rows.append({"model": MODEL_NAME[scenario], "store": store, "item": item, "fold": fold_no,
+                             "mae": mae(g["te_sales"], g["prediction"]),
+                             "mape": mape(g["te_sales"], g["prediction"]),
+                             "smape": smape(g["te_sales"], g["prediction"]),
+                             "wape": wape(g["te_sales"], g["prediction"]),
+                             "coverage": cov, "width": width})
+            fold_preds.append(ts[["date", "store_id", "item_id", "te_sales", "prediction", "lower", "upper"]]
+                              .rename(columns={"te_sales": "sales"}).assign(fold=fold_no, scenario=scenario))
+        fold_preds = pd.concat(fold_preds, ignore_index=True)
+        fold_preds["store_id"] = fold_preds["store_id"].astype(str)
+        fold_preds["item_id"] = fold_preds["item_id"].astype(str)
         preds.append(fold_preds)
         if cache is not None:
             cache.parent.mkdir(parents=True, exist_ok=True)

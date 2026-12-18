@@ -1,7 +1,9 @@
-model,MAE,sMAPE,WAPE,coverage,width,improvement_vs_seasonal_naive_pct
-LightGBM,2.75,11.14,10.52,76.14,8.17,54.64
-Prophet + holidays + promo,2.88,11.25,10.85,,,53.22
-Prophet,4.23,14.68,14.67,,,36.78
-SARIMA,6.13,19.7,19.98,,,13.88
-Seasonal-Naive,6.9,22.84,23.2,,,0.0
-Naive,7.75,26.85,25.8,,,-11.19
+model,MAE,MAPE,sMAPE,WAPE,coverage,width,rows,improvement_vs_seasonal_naive_pct
+LightGBM,2.75,10.72,10.41,9.89,76.0,8.28,500,55.81
+LightGBM (promo = 0 in test),4.16,13.42,13.88,13.79,69.07,8.11,500,38.4
+Prophet + holidays + promo,2.89,11.59,10.58,10.27,78.28,8.85,500,54.12
+Prophet + holidays + promo (promo = 0 in test),4.0,13.64,13.31,13.32,73.14,8.85,500,40.5
+Prophet,4.35,15.23,14.17,14.25,85.25,15.22,500,36.35
+SARIMA,6.39,21.57,19.55,19.79,77.45,18.73,500,11.57
+Seasonal-Naive,7.0,23.85,21.64,22.38,,,500,0.0
+Naive,8.5,25.87,27.36,26.09,,,500,-16.59

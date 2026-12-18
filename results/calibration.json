@@ -1,0 +1,9 @@
+{
+ "interval_offset_units": 0.5328,
+ "interval_target_coverage": 0.8,
+ "order_bias_factor": 1.0464,
+ "order_bias_window_days": 21,
+ "horizon_days": 84,
+ "scenario": "actual",
+ "folds_used": 5
+}
